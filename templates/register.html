@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account | Vision AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}?v=auth-theme">
+</head>
+<body class="auth-body">
+    <div class="auth-ambient auth-ambient-one" aria-hidden="true"></div>
+    <div class="auth-ambient auth-ambient-two" aria-hidden="true"></div>
+    <main class="auth-page">
+        <section class="auth-showcase" aria-label="VISION AI">
+            <a class="auth-brand" href="/" aria-label="VISION AI home">
+                <span class="auth-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="auth-brand-copy"><strong>VISION<span>AI</span></strong><small>INTELLIGENCE SYSTEM</small></span>
+            </a>
+            <div class="auth-showcase-copy">
+                <div class="auth-orbit" aria-hidden="true">
+                    <span class="auth-orbit-ring auth-orbit-ring-one"></span>
+                    <span class="auth-orbit-ring auth-orbit-ring-two"></span>
+                    <span class="auth-orbit-core"><i></i><i></i><i></i></span>
+                </div>
+                <p class="auth-kicker"><span></span> YOUR NEXT PERSPECTIVE STARTS HERE</p>
+                <h2>Think wider.<br><span>See what’s possible.</span></h2>
+                <p class="auth-showcase-description">Create your private workspace to explore ideas, understand images, and keep every conversation close.</p>
+            </div>
+            <p class="auth-showcase-footer">PRIVATE WORKSPACE <span>•</span> BUILT FOR DISCOVERY</p>
+        </section>
+        <section class="auth-form-panel" aria-label="Create an account">
+            <form class="auth-card" action="/register" method="post">
+                <p class="auth-form-kicker">CREATE YOUR WORKSPACE</p>
+                <h1>Start seeing more</h1>
+                <p class="auth-description">Choose a username and password for your new workspace.</p>
+                {% if error %}<p class="auth-error" role="alert">{{ error }}</p>{% endif %}
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" value="{{ username }}" autocomplete="username" minlength="3" maxlength="50" placeholder="Choose a username" required>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password" maxlength="72" placeholder="Create a password" required>
+                <label for="confirm_password">Confirm password</label>
+                <input id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" maxlength="72" placeholder="Enter your password again" required>
+                <button class="auth-button" type="submit">Create Account <span aria-hidden="true">→</span></button>
+                <p class="auth-footer">Already have an account? <a href="/login">Sign in <span aria-hidden="true">↗</span></a></p>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

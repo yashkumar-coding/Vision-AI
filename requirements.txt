@@ -1,0 +1,15 @@
+
+fastapi
+uvicorn
+jinja2
+python-multipart
+sqlalchemy
+passlib[bcrypt]
+bcrypt>=4.0.1,<4.1
+itsdangerous
+google-genai
+python-dotenv
+Pillow>=10.3,<13
+bleach>=6.2,<7
+Markdown>=3.7,<4
+httpx>=0.27,<1

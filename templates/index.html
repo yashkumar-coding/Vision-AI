@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="VISION AI — See Beyond. Understand Everything.">
+    <meta name="theme-color" content="#070b14">
+    <title>VISION AI — See Beyond. Understand Everything.</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='command-center.css') }}">
+</head>
+
+<body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
+
+    <div class="app-shell" id="app" data-user="{{ user.username }}" data-model="{{ model }}">
+        <aside class="sidebar" id="sidebar" aria-label="Conversation sidebar">
+            <a class="brand" href="/" aria-label="VISION AI home">
+                <span class="brand-mark"><span></span><span></span><span></span></span>
+                <span class="brand-copy">
+                    <strong>VISION<span>AI</span></strong>
+                    <small>INTELLIGENCE SYSTEM</small>
+                </span>
+            </a>
+
+            <button class="new-chat-button" id="new-chat" type="button">
+                <span class="new-chat-plus">+</span>
+                <span>New conversation</span>
+                <kbd>⌘ K</kbd>
+            </button>
+
+            <div class="history-heading">
+                <span>YOUR WORKSPACE</span>
+                <span class="history-dot" aria-hidden="true"></span>
+            </div>
+            <label class="history-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10.8" cy="10.8" r="6.8"></circle>
+                    <path d="m16 16 4.2 4.2"></path>
+                </svg>
+                <input id="history-search" type="search" placeholder="Search conversations" autocomplete="off">
+                <kbd>/</kbd>
+            </label>
+            <div class="conversation-list" id="conversation-list" aria-live="polite"></div>
+
+            <div class="sidebar-footer">
+                <button class="sidebar-action" id="open-settings" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path
+                            d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8.3 8.3 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8.3 8.3 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8.3 8.3 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8.3 8.3 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z">
+                        </path>
+                    </svg>
+                    <span>Settings</span>
+                </button>
+                <div class="sidebar-user">
+                    <span class="user-orb">{{ user.username[0]|upper }}</span>
+                    <span class="sidebar-user-copy"><strong>{{ user.username }}</strong><small>PERSONAL
+                            WORKSPACE</small></span>
+                    <form class="sidebar-logout-form" action="/logout" method="post">
+                        <button class="logout-button" type="submit" title="Sign out" aria-label="Sign out">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M10 17l5-5-5-5M15 12H3"></path>
+                                <path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <header class="topbar">
+                <button class="icon-button mobile-menu" id="sidebar-toggle" type="button"
+                    aria-label="Toggle conversation sidebar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+                <div class="topbar-title">
+                    <span class="eyebrow">ACTIVE SESSION</span>
+                    <h1 id="conversation-title">New conversation</h1>
+                </div>
+                <div class="topbar-right">
+                    <div class="model-indicator" id="model-indicator">
+                        <span class="model-pulse" aria-hidden="true"></span>
+                        <span id="model-status">Checking model</span>
+                        <span class="model-divider"></span>
+                        <span class="model-name">{{ model }}</span>
+                    </div>
+                    <button class="icon-button settings-mobile" id="open-settings-mobile" type="button"
+                        aria-label="Open settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3"></circle>
+                            <path
+                                d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8.3 8.3 0 0 1-1.5.9l-.3 1.8h-2.8l-.3-1.8a8.3 8.3 0 0 1-1.5-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.4-2.4 1.7.7a8.3 8.3 0 0 1 1.5-.9l.3-1.8h2.8l.3 1.8a8.3 8.3 0 0 1 1.5.9l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 1.7Z">
+                            </path>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <section class="conversation-stage" id="conversation-stage" aria-label="Conversation">
+                <div class="welcome-screen" id="welcome-screen">
+                    <div class="welcome-orbit" aria-hidden="true">
+                        <span class="orbit orbit-a"></span><span class="orbit orbit-b"></span>
+                        <span class="orbit-core"><span
+                                class="brand-mark"><span></span><span></span><span></span></span></span>
+                        <span class="orbit-spark spark-a"></span><span class="orbit-spark spark-b"></span><span
+                            class="orbit-spark spark-c"></span>
+                    </div>
+                    <p class="welcome-kicker"><span></span> MULTIMODAL INTELLIGENCE, ONLINE</p>
+                    <h2>Welcome to <span>VISION AI</span></h2>
+                    <p class="welcome-subtitle">Your world, understood by intelligence.</p>
+                    <div class="feature-grid">
+                        <button class="feature-card" type="button" data-prompt="What can you help me with?">
+                            <span class="feature-icon icon-blue">✳</span><strong>Ask anything</strong><small>Explore
+                                ideas, solve problems, get clear answers.</small><span class="feature-arrow">↗</span>
+                        </button>
+                        <button class="feature-card" type="button" data-prompt="I want to understand an image.">
+                            <span class="feature-icon icon-cyan">◉</span><strong>Understand images</strong><small>Read,
+                                interpret, and reason about what you see.</small><span class="feature-arrow">↗</span>
+                        </button>
+                        <button class="feature-card" type="button"
+                            data-prompt="Help me think through an idea step by step.">
+                            <span class="feature-icon icon-violet">⌘</span><strong>Smart
+                                conversations</strong><small>Keep context and build on every conversation.</small><span
+                                class="feature-arrow">↗</span>
+                        </button>
+                        <button class="feature-card" type="button"
+                            data-prompt="Analyze this carefully and highlight the key insights.">
+                            <span class="feature-icon icon-amber">⌁</span><strong>Intelligent
+                                analysis</strong><small>Turn complex details into useful insight.</small><span
+                                class="feature-arrow">↗</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="message-list" id="message-list" aria-live="polite"></div>
+                <div class="typing-row" id="typing-row" hidden>
+                    <span class="typing-avatar"><span
+                            class="brand-mark"><span></span><span></span><span></span></span></span>
+                    <span class="typing-label">VISION AI is thinking</span>
+                    <span class="typing-dots"><i></i><i></i><i></i></span>
+                </div>
+                <div class="request-error" id="request-error" role="alert" hidden>
+                    <span class="error-symbol">!</span>
+                    <span id="request-error-text"></span>
+                    <button id="retry-response" type="button" hidden>Retry response</button>
+                    <button class="error-dismiss" id="dismiss-error" type="button" aria-label="Dismiss error">×</button>
+                </div>
+            </section>
+
+            <footer class="composer-area">
+                <div class="composer-shell">
+                    <div class="attachment-preview" id="attachment-preview" hidden>
+                        <img id="preview-image" alt="Selected image preview">
+                        <span class="preview-meta"><strong id="preview-name"></strong><small
+                                id="preview-size"></small></span>
+                        <button id="remove-image" type="button" aria-label="Remove selected image">×</button>
+                    </div>
+                    <form id="chat-form" class="composer-form">
+                        <input id="image-input" type="file"
+                            accept=".jpg,.jpeg,.png,.webp,.bmp,image/jpeg,image/png,image/webp,image/bmp" hidden>
+                        <button class="composer-icon-button" id="attach-image" type="button" title="Attach image"
+                            aria-label="Attach image">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="m21.4 11.1-8.9 8.9a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5">
+                                </path>
+                            </svg>
+                        </button>
+                        <textarea id="message-input" rows="1" maxlength="20000" placeholder="Message VISION AI..."
+                            aria-label="Write your message"></textarea>
+                        <span class="composer-shortcut">SHIFT + ENTER FOR NEW LINE</span>
+                        <button class="send-button" id="send-button" type="submit" aria-label="Send message" disabled>
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m5 12 14-7-4 14-3-6-7-1Z"></path>
+                                <path d="m12 13 7-8"></path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+                <p class="composer-disclaimer">VISION AI can make mistakes. Verify important information.</p>
+            </footer>
+        </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+        <form method="dialog" class="settings-close-row"><button class="icon-button"
+                aria-label="Close settings">×</button></form>
+        <div class="settings-heading"><span class="settings-symbol">⌘</span>
+            <p class="eyebrow">CONTROL CENTER</p>
+            <h2 id="settings-title">Settings</h2>
+            <p>Personalize your VISION AI workspace.</p>
+        </div>
+        <section class="settings-section">
+            <h3>Model connection</h3>
+            <div class="setting-row"><span><strong>Gemini model</strong><small id="settings-model"></small></span><span
+                    class="setting-status" id="settings-api-status"></span></div>
+            <p class="settings-note">Your API key is stored on the server and is never shown here.</p>
+        </section>
+        <section class="settings-section">
+            <h3>Appearance</h3>
+            <label class="setting-row" for="theme-select"><span><strong>Color theme</strong><small>Choose the workspace
+                        accent.</small></span>
+                <select id="theme-select">
+                    <option value="aurora">Aurora</option>
+                    <option value="cyan">Arctic cyan</option>
+                    <option value="violet">Violet haze</option>
+                </select>
+            </label>
+        </section>
+        <section class="settings-section">
+            <h3>Data & privacy</h3>
+            <div class="setting-row"><span><strong>Conversation history</strong><small>Remove all your saved
+                        conversations.</small></span><button class="danger-button" id="clear-all-chats"
+                    type="button">Clear all</button></div>
+        </section>
+        <section class="settings-about"><strong>VISION AI</strong><span>See Beyond. Understand
+                Everything.</span><small>Images and messages are stored in your local SQLite database. Gemini API
+                requests are sent to Google for processing.</small></section>
+    </dialog>
+    <div class="toast-region" id="toast-region" aria-live="polite"></div>
+    <script src="{{ url_for('static', path='app.js') }}" defer></script>
+</body>
+
+</html>
