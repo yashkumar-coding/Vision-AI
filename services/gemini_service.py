@@ -1,6 +1,7 @@
 import logging
 import mimetypes
 from pathlib import Path
+import time
 from typing import Sequence
 
 import httpx
@@ -14,6 +15,7 @@ DEFAULT_MODEL = "gemini-4-hydrogen"
 CONTEXT_MESSAGE_LIMIT = 20
 MAX_CONTEXT_IMAGE_BYTES = 20 * 1024 * 1024
 MAX_OUTPUT_TOKENS = 4096
+MAX_SERVER_ERROR_RETRIES = 2
 SYSTEM_INSTRUCTION = (
     "You are Vision AI, a helpful multimodal assistant. Answer clearly and accurately. "
     "When the user shares an image, describe relevant visual details and answer their "
@@ -96,14 +98,29 @@ class GeminiService:
             raise GeminiServiceError("I couldn't find the latest user message to answer.")
 
         try:
-            response = self.client.models.generate_content(
-                model=self.model,
-                contents=contents,
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_INSTRUCTION,
-                    max_output_tokens=MAX_OUTPUT_TOKENS,
-                ),
-            )
+            for attempt in range(MAX_SERVER_ERROR_RETRIES + 1):
+                try:
+                    response = self.client.models.generate_content(
+                        model=self.model,
+                        contents=contents,
+                        config=types.GenerateContentConfig(
+                            system_instruction=SYSTEM_INSTRUCTION,
+                            max_output_tokens=MAX_OUTPUT_TOKENS,
+                        ),
+                    )
+                    break
+                except errors.APIError as exc:
+                    if exc.code < 500 or attempt == MAX_SERVER_ERROR_RETRIES:
+                        raise
+                    retry_delay = 0.5 * (2**attempt)
+                    logging.warning(
+                        "Gemini returned HTTP %s; retrying request in %.1f seconds (attempt %s/%s).",
+                        exc.code,
+                        retry_delay,
+                        attempt + 1,
+                        MAX_SERVER_ERROR_RETRIES,
+                    )
+                    time.sleep(retry_delay)
         except errors.APIError as exc:
             raise self._map_api_error(exc) from exc
         except (httpx.TimeoutException, TimeoutError) as exc:
